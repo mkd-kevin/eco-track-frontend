@@ -6,6 +6,7 @@ import {
   createResident,
   updateResident,
   deleteResident,
+  findResidentsByLastName,
 } from "../services/residentService";
 
 import { readError } from "../api/api";
@@ -21,6 +22,7 @@ function ResidentsPage() {
   const [message, setMessage] = useState("");
   const [messageType, setMessageType] = useState("");
   const [loading, setLoading] = useState(false);
+  const [searchText, setSearchText] = useState("");
 
   useEffect(() => {
     loadResidents();
@@ -38,6 +40,33 @@ function ResidentsPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  async function handleSearch() {
+    if (!searchText.trim()) {
+      setMessage("Please enter a last name to search.");
+      setMessageType("error");
+      return;
+    }
+
+    setLoading(true);
+    setMessage("");
+
+    try {
+      const response = await findResidentsByLastName(searchText.trim());
+      setResidents(response.data);
+    } catch (error) {
+      setMessage(readError(error));
+      setMessageType("error");
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleShowAll() {
+    setSearchText("");
+    setMessage("");
+    await loadResidents();
   }
 
   async function handleSubmit(event) {
@@ -64,6 +93,7 @@ function ResidentsPage() {
       setMessageType("success");
 
       clearForm();
+      setSearchText("");
 
       await loadResidents();
     } catch (error) {
@@ -193,14 +223,30 @@ function ResidentsPage() {
 
       <h3>All Residents</h3>
 
-      <button type="button" onClick={loadResidents}>
-        Refresh List
-      </button>
+      <div>
+        <label htmlFor="searchText">Search by lastName: </label>
+        <input
+          id="searchText"
+          type="text"
+          value={searchText}
+          onChange={(event) => setSearchText(event.target.value)}
+        />
+
+        <button type="button" onClick={handleSearch}>
+          Search
+        </button>
+
+        <button type="button" onClick={handleShowAll}>
+          Show all
+        </button>
+      </div>
+
+      <br />
 
       {loading ? (
         <p>Loading...</p>
       ) : residents.length === 0 ? (
-        <p>No residents found.</p>
+        <p>No resident found</p>
       ) : (
         <table>
           <thead>
