@@ -7,6 +7,8 @@ import NotFoundPage from "./pages/NotFoundPage";
 import WasteTypesPage from "./pages/WasteTypesPage";
 import CollectionAreasPage from "./pages/CollectionAreasPage";
 import ResidentsPage from "./pages/ResidentsPage";
+import CollectorsPage from "./pages/CollectorsPage";
+import CollectorDetailsPage from "./pages/CollectorDetailsPage";
 function App() {
   return (
     <Routes>
@@ -15,6 +17,8 @@ function App() {
         <Route path="waste-types" element={<WasteTypesPage />} />
         <Route path="collection-areas" element={<CollectionAreasPage />} />
         <Route path="residents" element={<ResidentsPage />} />
+        <Route path="collectors" element={<CollectorsPage />} />
+        <Route path="collectors/:id" element={<CollectorDetailsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
