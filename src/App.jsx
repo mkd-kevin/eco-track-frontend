@@ -12,6 +12,7 @@ import CollectorDetailsPage from "./pages/CollectorDetailsPage";
 import CollectionRequestPage from "./pages/CollectionRequestPage";
 import CollectionRequestFormPage from "./pages/CollectionRequestFormPage";
 import CollectionRequestDetailPage from "./pages/CollectionRequestDetailPage"; 
+import ResidentWasteRecordsPage from "./pages/ResidentWasteRecordsPage";
 function App() {
   return (
     <Routes>
@@ -20,6 +21,7 @@ function App() {
         <Route path="waste-types" element={<WasteTypesPage />} />
         <Route path="collection-areas" element={<CollectionAreasPage />} />
         <Route path="residents" element={<ResidentsPage />} />
+        <Route  path="residents/:houseNumber/waste-records" element={<ResidentWasteRecordsPage />} />
         <Route path="collectors" element={<CollectorsPage />} />
         <Route path="collectors/:id" element={<CollectorDetailsPage />} />
         <Route path="collection-requests" element={<CollectionRequestPage />} />
