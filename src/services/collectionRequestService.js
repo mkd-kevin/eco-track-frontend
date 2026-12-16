@@ -22,3 +22,6 @@ export const updateCollectionRequestStatus = (id, status) =>
 
 export const deleteCollectionRequest = (id) =>
   api.delete(`/collection-requests/delete/${id}`);
+
+export const getCollectionRequestStats = () =>
+  api.get("/collection-requests/stats/by-status");
