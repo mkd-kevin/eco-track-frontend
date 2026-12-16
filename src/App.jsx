@@ -10,6 +10,7 @@ import ResidentsPage from "./pages/ResidentsPage";
 import CollectorsPage from "./pages/CollectorsPage";
 import CollectorDetailsPage from "./pages/CollectorDetailsPage";
 import CollectionRequestPage from "./pages/CollectionRequestPage";
+import CollectionRequestFormPage from "./pages/CollectionRequestFormPage";
 function App() {
   return (
     <Routes>
@@ -21,6 +22,7 @@ function App() {
         <Route path="collectors" element={<CollectorsPage />} />
         <Route path="collectors/:id" element={<CollectorDetailsPage />} />
         <Route path="collection-requests" element={<CollectionRequestPage />} />
+        <Route path="collection-requests/new" element={<CollectionRequestFormPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>
