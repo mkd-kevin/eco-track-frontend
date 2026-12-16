@@ -1,9 +1,12 @@
 
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+
 import {
   getAllCollectionRequests,
   getCollectionRequestsByStatus,
+  updateCollectionRequestStatus,
+  deleteCollectionRequest,
 } from "../services/collectionRequestService";
 
 function CollectionRequestPage() {
@@ -11,31 +14,33 @@ function CollectionRequestPage() {
   const [status, setStatus] = useState("ALL");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [messageType, setMessageType] = useState("");
+
+  const loadRequests = async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const response =
+        status === "ALL"
+          ? await getAllCollectionRequests()
+          : await getCollectionRequestsByStatus(status);
+
+      setRequests(response.data);
+    } catch (err) {
+      setError(
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Could not load collection requests."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const loadRequests = async () => {
-      setLoading(true);
-      setError("");
-
-      try {
-        const response =
-          status === "ALL"
-            ? await getAllCollectionRequests()
-            : await getCollectionRequestsByStatus(status);
-
-        setRequests(response.data);
-      } catch (err) {
-        setError(
-          err.response?.data?.message ||
-          err.response?.data ||
-          err.message ||
-          "Could not load collection requests."
-        );
-      } finally {
-        setLoading(false);
-      }
-    };
-
     loadRequests();
   }, [status]);
 
@@ -55,6 +60,67 @@ function CollectionRequestPage() {
     };
   };
 
+  const handleStatusChange = async (requestId, newStatus) => {
+    setMessage("");
+    setMessageType("");
+
+    try {
+      const response = await updateCollectionRequestStatus(
+        requestId,
+        newStatus
+      );
+
+      setMessage(
+        typeof response.data === "string"
+          ? response.data
+          : response.data?.message || "Request status updated successfully."
+      );
+      setMessageType("success");
+
+      await loadRequests();
+    } catch (err) {
+      setMessage(
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Could not update request status."
+      );
+      setMessageType("error");
+    }
+  };
+
+  const handleDelete = async (requestId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this collection request?"
+    );
+
+    if (!confirmed) return;
+
+    setMessage("");
+    setMessageType("");
+
+    try {
+      const response = await deleteCollectionRequest(requestId);
+
+      setMessage(
+        typeof response.data === "string"
+          ? response.data
+          : response.data?.message || "Collection request deleted successfully."
+      );
+      setMessageType("success");
+
+      await loadRequests();
+    } catch (err) {
+      setMessage(
+        err.response?.data?.message ||
+        err.response?.data ||
+        err.message ||
+        "Could not delete collection request."
+      );
+      setMessageType("error");
+    }
+  };
+
   return (
     <div style={{ padding: "24px" }}>
       <h1>Collection Requests</h1>
@@ -65,7 +131,10 @@ function CollectionRequestPage() {
         <select
           id="statusFilter"
           value={status}
-          onChange={(e) => setStatus(e.target.value)}
+          onChange={(e) => {
+            setStatus(e.target.value);
+            setMessage("");
+          }}
           style={{ padding: "8px", marginLeft: "8px" }}
         >
           <option value="ALL">All</option>
@@ -89,6 +158,17 @@ function CollectionRequestPage() {
           + New collection request
         </Link>
       </div>
+
+      {message && (
+        <p
+          style={{
+            color: messageType === "success" ? "green" : "red",
+            fontWeight: "bold",
+          }}
+        >
+          {String(message)}
+        </p>
+      )}
 
       {loading && <p>Loading collection requests...</p>}
 
@@ -117,6 +197,7 @@ function CollectionRequestPage() {
               <th style={cellStyle}>Collector</th>
               <th style={cellStyle}>Location</th>
               <th style={cellStyle}>Status</th>
+              <th style={cellStyle}>Actions</th>
             </tr>
           </thead>
 
@@ -128,17 +209,76 @@ function CollectionRequestPage() {
                     {request.requestDate}
                   </Link>
                 </td>
+
                 <td style={cellStyle}>
                   {request.resident?.firstName || "N/A"}
                 </td>
+
                 <td style={cellStyle}>
                   {request.collector?.firstName || "N/A"}
                 </td>
+
                 <td style={cellStyle}>{request.location}</td>
+
                 <td style={cellStyle}>
                   <span style={getStatusStyle(request.status)}>
                     {request.status}
                   </span>
+                </td>
+
+                <td style={cellStyle}>
+                  {request.status === "SUBMITTED" && (
+                    <>
+                      <button
+                        onClick={() =>
+                          handleStatusChange(request.id, "ASSIGNED")
+                        }
+                      >
+                        ASSIGNED
+                      </button>
+
+                      <button
+                        onClick={() =>
+                          handleStatusChange(request.id, "CANCELLED")
+                        }
+                        style={{ marginLeft: "5px" }}
+                      >
+                        CANCELLED
+                      </button>
+                    </>
+                  )}
+
+                  {request.status === "ASSIGNED" && (
+                    <>
+                      <button
+                        onClick={() =>
+                          handleStatusChange(request.id, "COLLECTED")
+                        }
+                      >
+                        COLLECTED
+                      </button>
+
+                      <button
+                        onClick={() =>
+                          handleStatusChange(request.id, "CANCELLED")
+                        }
+                        style={{ marginLeft: "5px" }}
+                      >
+                        CANCELLED
+                      </button>
+                    </>
+                  )}
+
+                  <button
+                    onClick={() => handleDelete(request.id)}
+                    style={{
+                      marginLeft: "5px",
+                      background: "#b91c1c",
+                      color: "white",
+                    }}
+                  >
+                    Delete
+                  </button>
                 </td>
               </tr>
             ))}
