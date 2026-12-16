@@ -25,3 +25,8 @@ export const deleteCollectionRequest = (id) =>
 
 export const getCollectionRequestStats = () =>
   api.get("/collection-requests/stats/by-status");
+
+export const getCollectionRequestsBetweenDates = (start, end) =>
+  api.get("/collection-requests/between", {
+    params: { start, end },
+  });

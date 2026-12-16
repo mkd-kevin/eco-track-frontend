@@ -5,6 +5,7 @@ import { Link } from "react-router";
 import {
   getAllCollectionRequests,
   getCollectionRequestsByStatus,
+  getCollectionRequestsBetweenDates,
   updateCollectionRequestStatus,
   deleteCollectionRequest,
 } from "../services/collectionRequestService";
@@ -12,6 +13,12 @@ import {
 function CollectionRequestPage() {
   const [requests, setRequests] = useState([]);
   const [status, setStatus] = useState("ALL");
+
+  const [startDate, setStartDate] = useState("");
+  const [endDate, setEndDate] = useState("");
+  const [appliedStartDate, setAppliedStartDate] = useState("");
+  const [appliedEndDate, setAppliedEndDate] = useState("");
+
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -22,10 +29,18 @@ function CollectionRequestPage() {
     setError("");
 
     try {
-      const response =
-        status === "ALL"
-          ? await getAllCollectionRequests()
-          : await getCollectionRequestsByStatus(status);
+      let response;
+
+      if (appliedStartDate && appliedEndDate) {
+        response = await getCollectionRequestsBetweenDates(
+          appliedStartDate,
+          appliedEndDate
+        );
+      } else if (status === "ALL") {
+        response = await getAllCollectionRequests();
+      } else {
+        response = await getCollectionRequestsByStatus(status);
+      }
 
       setRequests(response.data);
     } catch (err) {
@@ -42,7 +57,37 @@ function CollectionRequestPage() {
 
   useEffect(() => {
     loadRequests();
-  }, [status]);
+  }, [status, appliedStartDate, appliedEndDate]);
+
+  const handleDateSearch = (e) => {
+    e.preventDefault();
+
+    setMessage("");
+    setError("");
+
+    if (!startDate || !endDate) {
+      setError("Please select both start date and end date.");
+      return;
+    }
+
+    if (startDate > endDate) {
+      setError("Start date cannot be after end date.");
+      return;
+    }
+
+    setAppliedStartDate(startDate);
+    setAppliedEndDate(endDate);
+  };
+
+  const handleClearDates = () => {
+    setStartDate("");
+    setEndDate("");
+    setAppliedStartDate("");
+    setAppliedEndDate("");
+    setStatus("ALL");
+    setMessage("");
+    setError("");
+  };
 
   const getStatusStyle = (requestStatus) => {
     const colors = {
@@ -133,6 +178,8 @@ function CollectionRequestPage() {
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);
+            setAppliedStartDate("");
+            setAppliedEndDate("");
             setMessage("");
           }}
           style={{ padding: "8px", marginLeft: "8px" }}
@@ -158,6 +205,45 @@ function CollectionRequestPage() {
           + New collection request
         </Link>
       </div>
+
+      <h3>Filter Collection Requests by Date</h3>
+
+      <form
+        onSubmit={handleDateSearch}
+        style={{ marginBottom: "20px" }}
+      >
+        <label htmlFor="startDate">Start Date: </label>
+        <input
+          id="startDate"
+          type="date"
+          value={startDate}
+          onChange={(e) => setStartDate(e.target.value)}
+          required
+        />
+
+        <label htmlFor="endDate" style={{ marginLeft: "12px" }}>
+          End Date:
+        </label>
+        <input
+          id="endDate"
+          type="date"
+          value={endDate}
+          onChange={(e) => setEndDate(e.target.value)}
+          required
+        />
+
+        <button type="submit" style={{ marginLeft: "12px" }}>
+          Search
+        </button>
+
+        <button
+          type="button"
+          onClick={handleClearDates}
+          style={{ marginLeft: "8px" }}
+        >
+          Show All
+        </button>
+      </form>
 
       {message && (
         <p
